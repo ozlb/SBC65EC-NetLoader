@@ -1,0 +1,88 @@
+name: C++ uploader packages
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['netloader-cli/**', '.github/workflows/netloader-cli.yml']
+  push:
+    paths: ['netloader-cli/**', '.github/workflows/netloader-cli.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Build standalone x64 executable with MSVC static runtime
+        shell: pwsh
+        run: ./netloader-cli/build-msvc.ps1
+      - name: Test uploader against local UDP emulator
+        shell: pwsh
+        run: |
+          python netloader-cli/tests/test_uploader.py --binary netloader-cli/bin/sbc-netloader.exe
+          if ($LASTEXITCODE -ne 0) { throw 'Uploader tests failed' }
+      - name: Package executable and documented evidence
+        shell: pwsh
+        run: |
+          python netloader-cli/package.py --binary netloader-cli/bin/sbc-netloader.exe --platform windows-x64
+          if ($LASTEXITCODE -ne 0) { throw 'Packaging failed' }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sbc-netloader-windows-x64
+          path: netloader-cli/dist/*
+          if-no-files-found: error
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x64
+            compiler: g++
+            runner: ''
+          - platform: linux-arm64
+            compiler: aarch64-linux-gnu-g++
+            runner: qemu-aarch64
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Install ARM64 cross compiler and emulator
+        if: matrix.platform == 'linux-arm64'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++-aarch64-linux-gnu qemu-user
+      - name: Build static Linux executable
+        env:
+          CXX: ${{ matrix.compiler }}
+        run: make -C netloader-cli CXX="$CXX" CXXFLAGS='-O2 -static -Werror'
+      - name: Test locally or under ARM64 user-mode emulation
+        env:
+          TEST_RUNNER: ${{ matrix.runner }}
+        run: |
+          if [ -n "$TEST_RUNNER" ]; then
+            python netloader-cli/tests/test_uploader.py --binary netloader-cli/bin/sbc-netloader --runner "$TEST_RUNNER"
+          else
+            python netloader-cli/tests/test_uploader.py --binary netloader-cli/bin/sbc-netloader
+          fi
+      - name: Package Linux executable and notes
+        env:
+          PACKAGE_PLATFORM: ${{ matrix.platform }}
+        run: python netloader-cli/package.py --binary netloader-cli/bin/sbc-netloader --platform "$PACKAGE_PLATFORM"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sbc-netloader-${{ matrix.platform }}
+          path: netloader-cli/dist/*
+          if-no-files-found: error
