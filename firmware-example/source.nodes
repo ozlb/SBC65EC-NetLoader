@@ -1,0 +1,342 @@
+{
+  "project": {
+    "name": "blockuts generated timer example",
+    "version": "3.3",
+    "functions": [],
+    "programs": [
+      {
+        "program": {
+          "name": "main",
+          "version": "3.3",
+          "nodes": [
+            {
+              "schemaVersion": 1,
+              "id": "SBC65EC",
+              "comment": "",
+              "nodeId": "example-0",
+              "lib": "Basic",
+              "family": "I/O",
+              "orderIdx": 0,
+              "pos": [
+                80,
+                120
+              ],
+              "inputs": [
+                {
+                  "name": "en",
+                  "type": "Bool",
+                  "value": [
+                    true
+                  ]
+                },
+                {
+                  "name": "LED",
+                  "type": "Bool",
+                  "value": [
+                    false
+                  ],
+                  "link": [
+                    2,
+                    "o"
+                  ]
+                }
+              ],
+              "outputs": [
+                {
+                  "name": "AN0",
+                  "type": "Int"
+                },
+                {
+                  "name": "AN1",
+                  "type": "Int"
+                },
+                {
+                  "name": "AN2",
+                  "type": "Int"
+                },
+                {
+                  "name": "AN3",
+                  "type": "Int"
+                },
+                {
+                  "name": "AN4",
+                  "type": "Int"
+                },
+                {
+                  "name": "AN5",
+                  "type": "Int"
+                },
+                {
+                  "name": "AN6",
+                  "type": "Int"
+                },
+                {
+                  "name": "AN7",
+                  "type": "Int"
+                },
+                {
+                  "name": "AN8",
+                  "type": "Int"
+                },
+                {
+                  "name": "AN9",
+                  "type": "Int"
+                },
+                {
+                  "name": "AN10",
+                  "type": "Int"
+                },
+                {
+                  "name": "AN11",
+                  "type": "Int"
+                },
+                {
+                  "name": "RA0",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RA1",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RA2",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RA3",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RA4",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RA5",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RB0",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RB1",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RB2",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RB3",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RB4",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RB5",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RB6",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RB7",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RC0",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RC1",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RC2",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RC5",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RF0",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RF1",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RF2",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RF3",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RF4",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RF5",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RF6",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RF7",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RG0",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RG1",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RG2",
+                  "type": "Bool"
+                },
+                {
+                  "name": "RG3",
+                  "type": "Bool"
+                }
+              ]
+            },
+            {
+              "schemaVersion": 1,
+              "id": "TOn",
+              "comment": "",
+              "nodeId": "example-1",
+              "lib": "Automation",
+              "family": "Timers",
+              "orderIdx": 1,
+              "pos": [
+                710,
+                160
+              ],
+              "inputs": [
+                {
+                  "name": "en",
+                  "type": "Bool",
+                  "value": [
+                    true
+                  ]
+                },
+                {
+                  "name": "i",
+                  "type": "Bool",
+                  "value": [
+                    false
+                  ],
+                  "flags": [
+                    1,
+                    0,
+                    0
+                  ],
+                  "link": [
+                    1,
+                    "o"
+                  ]
+                },
+                {
+                  "name": "r",
+                  "type": "Bool",
+                  "value": [
+                    false
+                  ]
+                },
+                {
+                  "name": "t",
+                  "type": "Float",
+                  "value": [
+                    1
+                  ]
+                }
+              ],
+              "outputs": [
+                {
+                  "name": "o",
+                  "type": "Bool"
+                },
+                {
+                  "name": "t out",
+                  "type": "Float"
+                }
+              ]
+            },
+            {
+              "schemaVersion": 1,
+              "id": "TOf",
+              "comment": "",
+              "nodeId": "example-2",
+              "lib": "Automation",
+              "family": "Timers",
+              "orderIdx": 2,
+              "pos": [
+                1180,
+                160
+              ],
+              "inputs": [
+                {
+                  "name": "en",
+                  "type": "Bool",
+                  "value": [
+                    true
+                  ]
+                },
+                {
+                  "name": "i",
+                  "type": "Bool",
+                  "value": [
+                    false
+                  ],
+                  "link": [
+                    1,
+                    "o"
+                  ]
+                },
+                {
+                  "name": "r",
+                  "type": "Bool",
+                  "value": [
+                    false
+                  ]
+                },
+                {
+                  "name": "t",
+                  "type": "Float",
+                  "value": [
+                    0.5
+                  ]
+                }
+              ],
+              "outputs": [
+                {
+                  "name": "o",
+                  "type": "Bool"
+                },
+                {
+                  "name": "t out",
+                  "type": "Float"
+                }
+              ]
+            }
+          ]
+        },
+        "disabled": false
+      }
+    ],
+    "jExchange": "{}",
+    "target": "sbc65ec-native"
+  }
+}

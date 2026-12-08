@@ -1,0 +1,8 @@
+{
+  "archive": "windows-sdcc-4.5.0-gputils-1.5.0.zip",
+  "bytes": 47965953,
+  "sha256": "b5a16031ea17c17e3371b416240b040f3815522a31160960d0c041830930d797",
+  "manifest_sha256": "31281f2c49e01fd72c1c2353fca9a58d8853f297fa138a07c18d659972175ffa",
+  "sdcc": "4.5.0 #15242 (MINGW64)",
+  "gputils": "1.5.0 #1285"
+}
