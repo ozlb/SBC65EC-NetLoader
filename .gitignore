@@ -1,0 +1,9 @@
+/firmware-example/build/
+/netloader-cli/bin/
+/netloader-cli/obj/
+/netloader-cli/dist/
+/sdk/
+/sdk.zip
+*.log
+__pycache__/
+*.pyc
