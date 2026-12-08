@@ -1,0 +1,48 @@
+name: Generated PIC example (SDCC)
+on:
+  workflow_dispatch:
+    inputs:
+      toolchain_url:
+        description: URL of the exact portable SDK archive matching compiler-lock.json
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  firmware:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Download and verify pinned SDK
+        shell: pwsh
+        env:
+          SDK_URL: ${{ inputs.toolchain_url }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lock = Get-Content toolchains/compiler-lock.json -Raw | ConvertFrom-Json
+          Invoke-WebRequest -Uri $env:SDK_URL -OutFile sdk.zip
+          if ((Get-FileHash sdk.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne $lock.sha256) { throw 'SDK checksum mismatch' }
+          Expand-Archive -LiteralPath sdk.zip -DestinationPath sdk
+          ./sdk/tools/sdcc/bin/sdcc.exe --version
+      - name: Compile generated application and verify HEX/resources
+        shell: pwsh
+        run: |
+          ./firmware-example/build.ps1 -ToolchainDirectory ./sdk
+          python firmware-example/check-build.py --fram-readonly --native-output firmware-example/build
+          if ($LASTEXITCODE -ne 0) { throw 'Firmware validation failed' }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: generated-pic18f6627-sdcc
+          path: |
+            firmware-example/generated/*
+            firmware-example/src/**
+            firmware-example/build/native-runtime.hex
+            firmware-example/build/native-runtime.map
+            firmware-example/build/resources.json
+          if-no-files-found: error
