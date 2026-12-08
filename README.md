@@ -1,4 +1,4 @@
-# SBC65EC C++ netloader and generated firmware example
+# Modtronix SBC65EC - C++ netloader and generated firmware example
 
 This proposed public repository contains the standalone C++ netloader-cli and one
 complete, sanitized, generated-C PIC18F6627 application example. The private
