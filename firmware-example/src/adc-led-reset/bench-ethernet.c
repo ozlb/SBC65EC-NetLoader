@@ -1,4 +1,4 @@
-#include <pic18f6627.h>
+#include "compiler-port.h"
 #include "bench-ethernet.h"
 #include "example-config.h"
 
@@ -72,9 +72,7 @@ static void settle_nic(void)
 {
     unsigned int ticks;
     for (ticks = 24000u; ticks != 0u; --ticks) {
-        __asm
-            clrwdt
-        __endasm;
+        FW_CLEAR_WATCHDOG();
     }
 }
 
@@ -232,9 +230,7 @@ static void handle_ipv4(unsigned char frame_length)
     settle_nic();
     LATE &= (unsigned char)~NIC_RESET;
     TRISD = TRISE = TRISG = 0xffu;
-    __asm
-        reset
-    __endasm;
+    FW_RESET();
 }
 
 #endif

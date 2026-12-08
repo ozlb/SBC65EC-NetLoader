@@ -1,4 +1,4 @@
-#include <pic18f6627.h>
+#include "compiler-port.h"
 #include "fram-read.h"
 
 /* Archived HW211 wiring: RF7=/CS, RD4=SDO2, RD5=SDI2, RD6=SCK2.
@@ -34,9 +34,7 @@ static unsigned char exchange(unsigned char out, unsigned char *in)
     unsigned int remaining = 10000u;
     SSP2BUF = out;
     while ((SSP2STAT & 1u) == 0u) {
-        __asm
-            clrwdt
-        __endasm;
+        FW_CLEAR_WATCHDOG();
         if (--remaining == 0u) return 0u;
     }
     *in = SSP2BUF;

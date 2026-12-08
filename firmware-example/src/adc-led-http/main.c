@@ -1,4 +1,4 @@
-#include <pic18f6627.h>
+#include "compiler-port.h"
 #include "bench-ethernet.h"
 #include "loader.h"
 #include "uip.h"
@@ -154,9 +154,7 @@ void main(void)
     TMR0H = 0u;
     TMR0L = 0u;
     for (;;) {
-        __asm
-            clrwdt
-        __endasm;
+        FW_CLEAR_WATCHDOG();
         if ((ADCON0 & 2u) == 0u) {
             sample = ((unsigned int)ADRESH << 8) | ADRESL;
 #ifdef IMNODES_RUNTIME

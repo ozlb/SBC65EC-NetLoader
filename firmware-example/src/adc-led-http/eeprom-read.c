@@ -1,4 +1,4 @@
-#include <pic18f6627.h>
+#include "compiler-port.h"
 #include "eeprom-read.h"
 
 /* Read-only random reads from the existing 24LC512 on RC3/RC4. */
@@ -6,9 +6,7 @@ static unsigned char wait_i2c(void)
 {
     unsigned int remaining = 10000u;
     while ((PIR1 & 8u) == 0u) {
-        __asm
-            clrwdt
-        __endasm;
+        FW_CLEAR_WATCHDOG();
         if (--remaining == 0u) return 0u;
     }
     return 1u;

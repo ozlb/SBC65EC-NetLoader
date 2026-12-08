@@ -7,7 +7,7 @@
 #include "fram-read.h"
 #endif
 #ifndef ADC_HTTP_HOST
-#include <pic18f6627.h>
+#include "compiler-port.h"
 #else
 extern unsigned char PORTA, PORTB, PORTC, PORTF, PORTG;
 extern unsigned char CCPR1L, CCPR2L, CCPR3L, CCPR4L;
@@ -17,7 +17,11 @@ extern unsigned char CCP1CON, CCP2CON, CCP3CON, CCP4CON;
 #ifdef ADC_HTTP_HOST
 #define RAM
 #else
+#if defined(__XC8)
+#define RAM
+#else
 #define RAM __data
+#endif
 #endif
 
 enum { REQUEST_LIMIT = 48, TX_LIMIT = 128 };

@@ -1,8 +1,23 @@
 {
-  "archive": "windows-sdcc-4.5.0-gputils-1.5.0.zip",
-  "bytes": 47965953,
-  "sha256": "b5a16031ea17c17e3371b416240b040f3815522a31160960d0c041830930d797",
-  "manifest_sha256": "31281f2c49e01fd72c1c2353fca9a58d8853f297fa138a07c18d659972175ffa",
-  "sdcc": "4.5.0 #15242 (MINGW64)",
-  "gputils": "1.5.0 #1285"
+  "xc8": {
+    "version": "4.00",
+    "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/DEV/ProductDocuments/SoftwareTools/xc8-v4.00-full-install-windows-x64.tar.xz",
+    "sha256": "1ab191fd446e1a53ebb039e95ad695c6f18bef0b2ee3ddd9f08268a46dddb9f5",
+    "directory": "xc8-v4.00"
+  },
+  "dfp": {
+    "version": "1.8.178",
+    "url": "https://packs.download.microchip.com/Microchip.PIC18Fxxxx_DFP.1.8.178.atpack",
+    "sha256": "951886c4987e862dd62e3af9ddcac65fccbcc29e42dff3e50eb1b611a2176a4a"
+  },
+  "sdcc_legacy": {
+    "version": "4.5.0 #15242",
+    "url": "https://netix.dl.sourceforge.net/project/sdcc/sdcc-win64/4.5.0/sdcc-4.5.0-x64-setup.exe",
+    "sha256": "f459effe986f4c09f0efa64877a753d44d3b78355c36b5055854a032f543aec5"
+  },
+  "gputils_legacy": {
+    "version": "1.5.0 #1285",
+    "url": "https://netix.dl.sourceforge.net/project/gputils/gputils-win32/1.5.0/gputils-1.5.0-1.exe",
+    "sha256": "457bbc586dd2fbc95706dfdeecde5f02c12c54cd949d7465453f9df15d19ae27"
+  }
 }
