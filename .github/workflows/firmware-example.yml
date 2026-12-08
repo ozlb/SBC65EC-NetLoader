@@ -1,17 +1,25 @@
-name: Generated PIC example (SDCC)
+name: Generated PIC example (XC8)
 on:
+  push:
+    paths: ['firmware-example/**', 'toolchains/**', '.github/workflows/firmware-example.yml']
+  pull_request:
+    paths: ['firmware-example/**', 'toolchains/**', '.github/workflows/firmware-example.yml']
   workflow_dispatch:
     inputs:
-      toolchain_url:
-        description: URL of the exact portable SDK archive matching compiler-lock.json
-        required: true
-        type: string
+      include_legacy_sdcc:
+        description: Also build obsolete SDCC for comparison
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
-  firmware:
+  xc8:
     runs-on: windows-2022
-    timeout-minutes: 20
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        optimization: [Os, O2]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -19,30 +27,78 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      - name: Download and verify pinned SDK
+      - name: Download and verify XC8 4.00 and PIC18Fxxxx device pack
+        shell: pwsh
+        run: python toolchains/setup.py --compiler xc8 --output "$env:RUNNER_TEMP/xc8-sdk"
+      - name: Build identical generated application
         shell: pwsh
         env:
-          SDK_URL: ${{ inputs.toolchain_url }}
+          OPTIMIZATION: ${{ matrix.optimization }}
         run: |
-          $ErrorActionPreference = 'Stop'
-          $lock = Get-Content toolchains/compiler-lock.json -Raw | ConvertFrom-Json
-          Invoke-WebRequest -Uri $env:SDK_URL -OutFile sdk.zip
-          if ((Get-FileHash sdk.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne $lock.sha256) { throw 'SDK checksum mismatch' }
-          Expand-Archive -LiteralPath sdk.zip -DestinationPath sdk
-          ./sdk/tools/sdcc/bin/sdcc.exe --version
-      - name: Compile generated application and verify HEX/resources
+          python toolchains/run-build.py --compiler xc8 --sdk "$env:RUNNER_TEMP/xc8-sdk" --optimization $env:OPTIMIZATION
+          if ($LASTEXITCODE -ne 0) { throw 'XC8 build failed' }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pic18f6627-xc8-${{ matrix.optimization }}
+          path: |
+            firmware-example/build/native-runtime.hex
+            firmware-example/build/native-runtime.elf
+            firmware-example/build/native-runtime.map
+            firmware-example/build/resources.json
+            firmware-example/build.log
+          if-no-files-found: error
+  legacy-sdcc:
+    if: github.event_name == 'workflow_dispatch' && inputs.include_legacy_sdcc
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Download and verify obsolete SDCC/gputils
+        shell: pwsh
+        run: python toolchains/setup.py --compiler sdcc-legacy --output "$env:RUNNER_TEMP/sdcc-sdk"
+      - name: Build legacy comparison only
         shell: pwsh
         run: |
-          ./firmware-example/build.ps1 -ToolchainDirectory ./sdk
-          python firmware-example/check-build.py --fram-readonly --native-output firmware-example/build
-          if ($LASTEXITCODE -ne 0) { throw 'Firmware validation failed' }
+          python toolchains/run-build.py --compiler sdcc-legacy --sdk "$env:RUNNER_TEMP/sdcc-sdk"
+          if ($LASTEXITCODE -ne 0) { throw 'Legacy SDCC build failed' }
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
-          name: generated-pic18f6627-sdcc
+          name: pic18f6627-sdcc-obsolete
           path: |
-            firmware-example/generated/*
-            firmware-example/src/**
             firmware-example/build/native-runtime.hex
             firmware-example/build/native-runtime.map
             firmware-example/build/resources.json
+            firmware-example/build.log
           if-no-files-found: error
+  comparison:
+    needs: [xc8, legacy-sdcc]
+    if: always() && needs.xc8.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: pic18f6627-*
+          path: compiler-results
+      - name: Produce comparison report
+        run: |
+          python firmware-example/compare-builds.py --results compiler-results
+          cat compiler-results/comparison.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: compiler-comparison
+          path: |
+            compiler-results/comparison.md
+            compiler-results/comparison.json
