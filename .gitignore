@@ -7,3 +7,6 @@
 *.log
 __pycache__/
 *.pyc
+
+/firmware-example/build-*/
+/ci-toolchains/
